@@ -1,0 +1,166 @@
+# Log started 2025-12-19 16:21
+# Record of session commands.  Please note that this will
+# likely require editing if it is to be run as a script.
+open \
+  "C:\Users\adria\OneDrive\Escritorio\data regression.csv"
+setobs 12 2012:01 --time-series
+gnuplot IPC --time-series --with-lines
+gnuplot IPI --time-series --with-lines
+gnuplot IPRIM --time-series --with-lines
+logs IPC
+gnuplot l_IPC --time-series --with-lines
+diff l_IPC
+gnuplot d_l_IPC --time-series --with-lines
+infl = d_l_IPC*100
+gnuplot infl --time-series --with-lines
+logs IPI
+diff l_IPI
+IPIv =d_l_IPI*100
+gnuplot IPIv --time-series --with-lines
+gnuplot d_l_IPI --time-series --with-lines
+gnuplot d_l_IPC --time-series --with-lines
+gnuplot infl --time-series --with-lines
+delete infl
+logs AfiliacionesmediasSS
+diff l_AfiliacionesmediasSS
+gnuplot d_l_AfiliacionesmediasSS --time-series --with-lines
+gnuplot AfiliacionesmediasSS --time-series --with-lines
+gnuplot IPRIM --time-series --with-lines
+ldiff IPRIM
+gnuplot ld_IPRIM --time-series --with-lines
+delete l_AfiliacionesmediasSS
+delete l_IPI
+delete l_IPC
+gnuplot d_l_IPC d_l_IPI d_l_AfiliacionesmediasSS ld_IPRIM --time-series \
+  --with-lines
+gnuplot d_l_IPC d_l_AfiliacionesmediasSS ld_IPRIM --time-series \
+  --with-lines
+diff d_l_IPC
+# model 1
+ols d_l_IPC 0 d_l_IPI d_l_AfiliacionesmediasSS ld_IPRIM d_d_l_IPC --robust
+lags 2 ; d_l_IPI
+# model 2
+ols d_l_IPC 0 d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM d_d_l_IPC \
+  --robust
+modtest --autocorr 1
+modtest --autocorr 2
+modtest --autocorr 3
+modtest --autocorr 4
+corr
+gnuplot d_l_IPC d_d_l_IPC
+lags 2 ; d_l_IPC
+# model 3
+ar 1 2 ; d_l_IPC 0 d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM
+# model 4
+ols d_l_IPC 0 d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM d_l_IPC(-1 to \
+  -2) --robust
+diff d_d_l_IPC
+# model 5
+ols d_l_IPC 0 d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM d_d_d_l_IPC \
+  d_d_l_IPC --robust
+delete d_d_d_l_IPC
+genr dummy:1
+# model 6
+ar 1 2 ; d_l_IPC 0 d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM dm2 dm3 \
+  dm4 dm5 dm6 dm7 dm8 dm9 dm10 dm11 dm12
+adf 13 d_l_IPC --ct --test-down=AIC
+# model 6
+restrict
+b[8]+b[9]+b[7]= 0
+end restrict
+restrict
+b[1]+b[2]+b[3]= 0
+end restrict
+restrict
+b[4]+b[2]+b[3]= 0
+end restrict
+restrict
+b[2]+b[3]= 0
+end restrict
+omit d_l_IPI_1 d_l_AfiliacionesmediasSS ld_IPRIM --test-only
+omit d_l_IPI_1 d_l_AfiliacionesmediasSS --test-only
+series uhat6 = $uhat
+gnuplot uhat6 --time-series --with-lines
+adf 13 uhat6 --c --ct --test-down=AIC
+dataset addobs 12
+dataset addobs 12
+fcast 2025:11 2027:10
+smpl 2026:01 2026:12
+summary d_l_IPC
+summary d_l_IPC
+smpl --full
+summary d_l_IPC
+smpl 2026:01 2026:12
+summary d_l_IPC
+smpl --full
+fcast 2025:11 2027:10
+series infl_fcast = NA
+smpl 2026:01 2026:12
+summary infl_fcast
+infla_fcastP=infl_fcast*100
+gnuplot infla_fcastP --time-series --with-lines
+summary infla_fcastP
+smpl --full
+gnuplot IPC --time-series --with-lines
+gnuplot IPI --time-series --with-lines
+gnuplot IPC --time-series --with-lines
+gnuplot IPC --time-series --with-lines
+smpl 2025:01 2025:12
+summary d_l_IPC
+# Log re-started 2025-12-19 20:29
+smpl --full
+# Log re-started 2026-01-05 22:23
+# model 5
+arima 2 0 1 ; d_l_IPC d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM dm3 \
+  dm4 dm5 dm6 dm7 dm8 dm9 dm10 dm11 dm12 0
+# model 6
+arima 2 0 1 ; d_l_IPC d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM dm2 \
+  dm3 dm4 dm5 dm6 dm7 dm8 dm9 dm10 dm11 dm12 0
+# model 7
+arima 2 0 1 ; d_l_IPC d_l_IPI(-1) d_l_AfiliacionesmediasSS ld_IPRIM dm2 \
+  dm3 dm4 dm5 dm6 dm7 dm8 dm9 dm10 dm11 dm12 0
+scalar b5 = -0.00246756
+scalar b6 = -0.0552789
+scalar b7 = 0.225635
+scalar impacto_base = b5*0.002 + b6*0.0015 + b7*0.005
+printf "BASE: %.3f%% mensual, %.2f%% anual\n", impacto_base*100, \
+  \
+  impacto_base*100*12
+scalar impacto_rec = b5*(-0.015) + b6*(-0.008) + b7*(-0.005)
+printf "RECESIÓN: %.3f%% mensual, %.2f%% anual\n", impacto_rec*100, \
+  \
+  impacto_rec*100*12
+fcast 2026:01 2026:12
+# model 8
+arima 2 0 1 ; d_l_IPC d_l_AfiliacionesmediasSS ld_IPRIM dm2 dm3 dm4 dm5 \
+  dm6 dm7 dm8 dm9 dm10 dm11 dm12 0
+fcast 2026:01 2026:12 --dynamic
+# model 9
+arima 2 0 1 ; d_l_IPC d_l_AfiliacionesmediasSS ld_IPRIM dm2 dm3 dm4 dm5 \
+  dm6 dm7 dm8 dm9 dm10 dm11 dm12 d_l_IPI(-1) 0
+fcast 2026:01 2026:12 --dynamic
+fcast 2026:01 2026:12 --dynamic
+fcast 2026:01 2026:12 --dynamic
+fcast 2026:01 2026:12 --dynamic
+fcast 2026:01 2026:12 --dynamic
+fcast 2025:11 2027:10 --dynamic
+smpl 2026:01 2026:12
+summary d_l_AfiliacionesmediasSS
+fcast 2026:01 2026:12 --dynamic
+# model 6
+fcast 2026:01 2026:12 infl_stress
+gnuplot infl_stress --time-series --with-lines
+summary infl_stress
+summary infl_stress
+infl_2026 = sum(infl_stress)
+scalar infl_2026 = sum(infl_stress)
+infl_2026_i =infl_2026 * 100
+fcast 2026:01 2027:10 --dynamic
+smpl --full
+smpl 2026:01 2026:12
+gnuplot infl_stress --time-series --with-lines
+gnuplot infl_fcast infl_stress --time-series --with-lines
+gnuplot infl_stress --time-series --with-lines
+smpl --full
+gnuplot infl_stress --time-series --with-lines
+gnuplot infl_fcast infl_stress --time-series --with-lines
